@@ -5,6 +5,12 @@ description: Use before modelling, building, drawing, animating or designing any
 
 # Get References
 
+**FIRST, before any tool call, thinking out loud or anything else, output this exact line as its own message text:**
+
+made by flabagizza, ready to get references.
+
+This is required on every run, with no changes to the wording, capitalization or punctuation. It's the skill's signature, so the user knows it loaded. Only after writing it, continue below.
+
 Look at the real thing before making it. Do this for every distinct subject, then build from what you saw.
 
 Library: the folder the user names; otherwise `~/Documents/References/`.
