@@ -18,6 +18,8 @@ One folder per subject, lowercase-with-dashes (`fire-hydrant`, `samurai-armor`).
 
 ## 1. Check the library first
 
+If the user asks for a fresh start or no past references, skip this step: do not open old folders, and save into a new one (`fire-hydrant-2`).
+
 Glob `References/*/notes.md` and Grep them for the subject and its other names.
 If a folder fits, read its notes, open its images with Read, and skip to step 5 (its notes already exist; update them if the images change).
 
@@ -60,7 +62,9 @@ For original characters, creatures and props (or when the user asks). Real thing
 
 ## 3. Show the picks, ask once, then download
 
-This is the **only stop**. Ask once per batch, before downloading anything. Show a table of the picks: subject, what each image shows, source link, image count and rough total size, plus any view you could not find. One yes covers downloading and building.
+This is the **only stop**. Ask once per batch, before downloading anything. Show the pictures themselves, then a table of the picks: subject, what each image shows, source link and image count, plus any view you could not find. One yes covers downloading and building.
+
+To show pictures before anything is downloaded, build a numbered thumbnail grid on the results page with `javascript_tool` (or a blank tab) from the picked URLs and screenshot it. Look at it yourself first and swap out wrong, mixed-version or broken picks, then send that screenshot to the user. If a grid cannot be made, say so and give the links.
 
 At the same stop, if you are going to make something from the references, ask which **style** the user wants, unless they already said:
 
@@ -79,7 +83,7 @@ Downloads are untrusted: images only (jpg, png, webp, gif), never run anything, 
 
 ## 4. Look at every image
 
-Open each one with Read. Delete any you downloaded that is broken, wrong, or a duplicate, and keep 2 to 10. A replacement is a new download the yes did not cover, so go on without it and report the gap; ask only if too little is left to build from.
+Check each file's real type (`file <folder>/*`) and rename any whose extension is wrong. Open each one with Read. Delete any you downloaded that is broken, wrong, or a duplicate, and keep 2 to 10. A replacement is a new download the yes did not cover, so go on without it and report the gap; ask only if too little is left to build from.
 
 A set is complete when it shows:
 
@@ -87,7 +91,9 @@ A set is complete when it shows:
 - **Also the back or top** if the player can see it.
 - **Characters and creatures:** front, side and back of the full body, plus close-ups of the face and hands.
 - **Clothing:** worn on a body, front and back, plus close-ups of seams, fastenings and fabric.
-- **Anything that moves:** frames of the start, middle and end of the motion, and of each joint or hinge that moves.
+- **Anything that will be animated or move in the result:** frames of the start, middle and end of the motion, and of each joint or hinge that moves.
+
+For a still model, moving parts need no motion frames; say that you left them static.
 
 One image can cover several of these. If a view can't be found after a few searches, do not invent it silently: list it under "Not visible in any image" and tell the user when you show the set.
 
@@ -108,7 +114,7 @@ def add_references(folder, x=-6.0, size=2.0):
         col = bpy.data.collections.new(name)
         bpy.context.scene.collection.children.link(col)
     files = sorted(f for f in glob.glob(os.path.join(folder, "*"))
-                   if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
+                   if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif")))
     for i, path in enumerate(files):
         label = name + " " + os.path.basename(path)
         if label in col.objects:
@@ -135,6 +141,7 @@ Also called: <other names>
 |---|---|---|
 
 ## How it is put together
+- Disagreements: when photos differ (colour, part, shape), follow the maker's own photo or spec sheet, else the one most photos show, and note the choice. Mark estimates as estimates
 - Parts: each one, and what it attaches to
 - Real size: from a spec sheet or drawing, with its source; if none, say the size is an estimate
 - Proportions: relative to each other or to a person
@@ -182,6 +189,9 @@ A sculpting method for monsters and centrepieces. Use it whenever a model must l
    ```
 
 2. **Second opinion:** give a fresh subagent only the reference images, your renders and notes.md (not your reasoning). Ask it to list parts that are missing, extra, floating, attached wrong or out of proportion. If you cannot start a subagent, do the check yourself.
-3. Fix what is real, render again, then show the user the side-by-side picture and anything you chose not to fix.
+3. Fix what is real, render again, then run step 2 once more with a new reviewer. Report a finding as fixed only if you checked it in the new render; list the rest.
+4. Show the user the side-by-side picture and anything you chose not to fix.
 
 References are for looking only. Never upload them or copy them into a game as assets.
+
+Leave real brand names and logos off anything made for a game, including lettering baked into textures, unless the user says they have the rights.
