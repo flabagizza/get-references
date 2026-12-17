@@ -46,7 +46,7 @@ Monsters made with the skill's sculpting method: references for each feature, on
 ## How it works
 
 1. **Finds** images of one exact version, from several angles. For original designs, it can have ChatGPT draw them from your own login.
-2. **Asks once** before downloading, and asks which style you want.
+2. **Asks what you want** in clickable questions (style, triangle count, where it's going), and once more before downloading, with pictures.
 3. **Studies** every image and writes down how the thing is put together.
 4. **Builds** from those notes.
 5. **Compares** the result side by side and gets a second opinion.

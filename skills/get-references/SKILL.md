@@ -16,6 +16,21 @@ Look at the real thing before making it. Do this for every distinct subject, the
 Library: the folder the user names; otherwise `~/Documents/References/`.
 One folder per subject, lowercase-with-dashes (`fire-hydrant`, `samurai-armor`).
 
+## 0. Ask what they want
+
+When something will be made, ask before searching. Use the built-in clickable question tool (`AskUserQuestion` in Claude), never a typed list; type the questions only if no such tool exists. Drop any question the request already answers, and skip all of it if the user only wants references. The tool takes 4 questions of up to 4 options each, so ask in two rounds. It adds its own "Other" box for anything else, such as a size or a must-have.
+
+| Round | Header | Question | Options |
+|---|---|---|---|
+| 1 | Style | Which style? | Blocky or voxel (boxes and small cubes); Cartoony (smooth, simple, bright); Realistic (true proportions and materials); Reference-specific (as close to the pictures as possible) |
+| 1 | Triangles | How many triangles? | Low (under 10k); Medium (up to 20k, fits one Roblox mesh); High (over 20k, a game may need it split) |
+| 1 | Used in | Where is it going? | Roblox; Another game engine; Pictures or renders only; 3D printing |
+| 1 | Movement | Does it move? | No; A few parts (lids, doors, jaw); Full rig for animation |
+| 2 | Colour | How should it be coloured? | Flat colours; Painted texture; Realistic materials |
+| 2 | References | Where should references come from? | Real photos; ChatGPT concept art (original designs); My own pictures |
+
+"Blocky" follows the user's own style guide if they have one. Repeat the choices back in one line, write them in notes.md, and hold to them.
+
 ## 1. Check the library first
 
 If the user asks for a fresh start or no past references, skip this step: do not open old folders, and save into a new one (`fire-hydrant-2`).
@@ -62,16 +77,9 @@ For original characters, creatures and props (or when the user asks). Real thing
 
 ## 3. Show the picks, ask once, then download
 
-This is the **only stop**. Ask once per batch, before downloading anything. Show the pictures themselves, then a table of the picks: subject, what each image shows, source link and image count, plus any view you could not find. One yes covers downloading and building.
+This is the second and **last stop**. Ask once per batch, before downloading anything. Show the pictures themselves, then a table of the picks: subject, what each image shows, source link and image count, plus any view you could not find. One yes covers downloading and building.
 
 To show pictures before anything is downloaded, build a numbered thumbnail grid on the results page with `javascript_tool` (or a blank tab) from the picked URLs and screenshot it. Look at it yourself first and swap out wrong, mixed-version or broken picks, then send that screenshot to the user. If a grid cannot be made, say so and give the links.
-
-At the same stop, if you are going to make something from the references, ask which **style** the user wants, unless they already said:
-
-- **Blocky:** boxes, slabs and wedges.
-- **Cartoony:** smooth, rounded, simplified shapes and flat bright colours.
-- **Realistic:** true proportions, real materials and surface detail.
-- **Reference-specific:** as close to the chosen reference images as you can get, in their own style.
 
 Save into the subject's folder with names that say what they show (`01-front.jpg`, `02-back.jpg`, `03-hinge-closeup.jpg`):
 
@@ -169,6 +177,33 @@ A sculpting method for monsters and centrepieces. Use it whenever a model must l
 6. **Paint by shape:** dark in the hollows, bright on the edges, a colour gradient over the whole body. Bake colour and normals from the dense sculpt onto a low mesh (game engines cap triangles per mesh; check yours).
 7. **Render every pose** (asleep, awake, side, close-up). One good pose hides a bad one: here awake passed while asleep still looked goofy.
 8. **Blind review (step 7), fix, render again.** Give the reviewer the user's own complaint and ask what still looks goofy. Then judge it in the game's own light and from the player's distance, because the preview lies about colour.
+
+## 6c. Keep the mesh clean
+
+The triangle tier from step 0 is a hard limit, counted per whole model (Low, Medium) and checked before showing anything.
+
+- Plan the count first: give most triangles to the silhouette and the face, few to flat or hidden areas.
+- Build with low segment counts from the start. Reducing a dense mesh at the end leaves ragged edges and long thin triangles; if you must, retopologise or remesh, then check the edges.
+- No faces buried inside other parts, no duplicate or zero-size faces, no holes (printing and baking need watertight parts), normals facing out.
+- Anything that bends needs even loops around the joint, mostly quads. A still prop does not.
+- Keep Roblox meshes to 20k triangles each.
+
+```python
+import bmesh
+
+def mesh_report(objects):
+    tris = open_edges = flat = 0
+    for o in objects:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)  # modifiers must be applied first
+        tris += len(bm.calc_loop_triangles())
+        open_edges += sum(not e.is_manifold for e in bm.edges)
+        flat += sum(f.calc_area() < 1e-9 for f in bm.faces)
+        bm.free()
+    return {"triangles": tris, "open_edges": open_edges, "zero_faces": flat}
+```
+
+Tell the user the triangle count and anything the report flags. Look at a wireframe render too: numbers miss messy flow.
 
 ## 7. Compare before showing the result
 
